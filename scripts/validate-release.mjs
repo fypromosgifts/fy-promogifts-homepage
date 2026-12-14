@@ -59,6 +59,16 @@ const pages = walk(root);
 const errors = [];
 const warnings = [];
 const canonicalOwners = new Map();
+const origin = 'https://www.fypromogifts.com';
+const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
+const listed = new Map();
+for (const [, entry] of sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)) {
+  const loc = entry.match(/<loc>([^<]+)<\/loc>/)?.[1];
+  if (listed.has(loc)) errors.push(`Duplicate sitemap URL: ${loc}`);
+  listed.set(loc, entry.match(/<lastmod>([^<]+)<\/lastmod>/)?.[1]);
+}
+const links = new Map();
+const anchors = new Map();
 
 for (const file of pages) {
   const html = fs.readFileSync(file, 'utf8');
@@ -66,9 +76,26 @@ for (const file of pages) {
   const route = relative === 'index.html' ? '/' : `/${relative.replace(/index\.html$/, '')}`;
   const noindex = /<meta\s+name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(html);
   const redirected = isRedirected(route);
+  const current = origin + route;
+  const indexable = !noindex && !redirected;
+  if (indexable) {
+    links.set(current, new Set());
+    anchors.set(current, new Set(Array.from(html.matchAll(/\sid=["']([^"']+)["']/gi), m => m[1])));
+  }
 
   for (const match of html.matchAll(/<script\s+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
-    try { JSON.parse(match[1]); } catch (error) { errors.push(`${relative}: invalid JSON-LD (${error.message})`); }
+    try {
+      const doc = JSON.parse(match[1]);
+      for (const node of doc['@graph'] || [doc].flat()) {
+        if (indexable && node['@type'] === 'Product' && !node.offers && !node.review && !node.aggregateRating) {
+          errors.push(`${relative}: Product snippet needs a genuine offer, review or rating`);
+        }
+        if (route === '/blog/' && node['@type'] === 'CollectionPage' &&
+            (!node.dateModified || node.dateModified !== listed.get(current))) {
+          errors.push('Blog archive modification date must match sitemap.xml');
+        }
+      }
+    } catch (error) { errors.push(`${relative}: invalid JSON-LD (${error.message})`); }
   }
 
   for (const match of html.matchAll(/<(?:img|script|link)\b[^>]*(?:src|href)=["']([^"']+)["'][^>]*>/gi)) {
@@ -77,6 +104,7 @@ for (const file of pages) {
 
   for (const match of html.matchAll(/<a\b[^>]*href=["']([^"']+)["'][^>]*>/gi)) {
     const href = match[1];
+    if (indexable && href.startsWith('/')) links.get(current).add(href);
     if (href.startsWith('/') && !routeExists(href)) warnings.push(`${relative}: unresolved internal link ${href}`);
   }
 
@@ -87,7 +115,8 @@ for (const file of pages) {
 
   const canonicalTag = html.match(/<link\b(?=[^>]*\brel=["']canonical["'])[^>]*>/i)?.[0];
   const canonical = canonicalTag?.match(/\bhref=["']([^"']+)["']/i)?.[1];
-  if (!noindex && !redirected) {
+  if (indexable) {
+    if (canonical !== current || !listed.has(current)) errors.push(`${relative}: check canonical and sitemap entry`);
     if (!canonical) errors.push(`${relative}: indexable page missing canonical`);
     else {
       const owner = canonicalOwners.get(canonical);
@@ -95,6 +124,24 @@ for (const file of pages) {
       else canonicalOwners.set(canonical, relative);
     }
   }
+}
+
+// Follow ordinary HTML links from the homepage, without relying on client-side navigation.
+const reached = new Set([origin + '/']);
+for (const from of reached) {
+  for (const href of links.get(from) || []) {
+    const target = new URL(href, from);
+    const page = target.origin + target.pathname;
+    if (!links.has(page)) continue;
+    reached.add(page);
+    if (target.hash && !anchors.get(page).has(decodeURIComponent(target.hash.slice(1)))) {
+      errors.push(`${from}: missing anchor ${href}`);
+    }
+  }
+}
+for (const url of listed.keys()) {
+  if (!canonicalOwners.has(url)) errors.push(`Noncanonical sitemap URL: ${url}`);
+  if (!reached.has(url)) errors.push(`No static link path from homepage: ${url}`);
 }
 
 const targeted = [
@@ -111,7 +158,7 @@ const targeted = [
   ['custom-gift-boxes-packaging/index.html', ['id="packaging-inquiry"', 'action="/api/inquiry"', '/assets/fy-inquiry-guard.js', '/catalog/gift-sets/smart-heated-ceramic-mug-gift-set/', '/catalog/gift-sets/premium-ceramic-mug-towel-gift-box/', '/catalog/gift-sets/ceramic-mug-towel-gift-set/']],
   ['kit-studio/index.html', ['studio-guide', 'employee-onboarding-kits', 'client-appreciation-gifts', 'trade-show-giveaway-kits', '/api/inquiry']],
   ['promotional-products-supplier-for-marketing-agencies/index.html', ['Promotional Product Sourcing &amp; Procurement for Agencies', 'id="procurement-title"', 'id="verified-start-title"', 'id="agencyBriefForm"', 'action="/api/inquiry"', '/assets/fy-inquiry-guard.js', '"dateModified": "2026-11-05"']],
-  ['blog/index.html', ['Promotional Gifts Blog &amp; Practical Buyer Guides', 'id="guide-paths-title"', '/promotional-products-supplier-for-marketing-agencies/', '"dateModified":"2026-09-30"', '/blog/are-custom-logo-mugs-dishwasher-safe/', '/blog/low-moq-custom-drinkware-order-guide/', '/blog/how-to-choose-branded-drinkware-people-keep/']],
+  ['blog/index.html', ['Promotional Gifts Blog &amp; Practical Buyer Guides', 'id="guide-paths-title"', '/promotional-products-supplier-for-marketing-agencies/', '"dateModified":"', '/blog/are-custom-logo-mugs-dishwasher-safe/', '/blog/low-moq-custom-drinkware-order-guide/', '/blog/how-to-choose-branded-drinkware-people-keep/']],
   ['promotional-products/drinkware/index.html', ['Custom Promotional Drinkware with Logo', 'id="guides-title"', '/blog/are-custom-logo-mugs-dishwasher-safe/', '/blog/low-moq-custom-drinkware-order-guide/', '/blog/how-to-choose-branded-drinkware-people-keep/', '/blog/custom-drinkware-rfq-checklist/', '/custom-ceramic-mug-gift-sets/', 'action="/api/inquiry"', 'fy-inquiry-guard.js?v=20260930-security']],
   ['custom-ceramic-mug-gift-sets/index.html', ['Custom ceramic mug gift sets, planned around the whole presentation.', 'application/ld+json', '/catalog/gift-sets/ceramic-mug-towel-gift-set/', '/promotional-products/drinkware/#contact']],
   ['blog/custom-drinkware-rfq-checklist/index.html', ['Custom drinkware RFQ checklist: the details that make a quote usable.', 'application/ld+json', '/custom-ceramic-mug-gift-sets/', '/promotional-products/drinkware/#contact']],
@@ -134,6 +181,8 @@ const summary = {
   pages: pages.length,
   validJsonLd: errors.filter((item) => item.includes('JSON-LD')).length === 0,
   uniqueIndexableCanonicals: canonicalOwners.size,
+  sitemapPages: listed.size,
+  reachablePages: reached.size,
   missingAssets: errors.filter((item) => item.includes('missing local asset')).length,
   unresolvedInternalLinks: warnings.length,
   errors: errors.length,

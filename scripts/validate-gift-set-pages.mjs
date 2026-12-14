@@ -29,7 +29,7 @@ for (const product of giftSets) {
   try { html = await readFile(pagePath, 'utf8'); } catch { errors.push(`${product.product_id}: missing detail page.`); continue; }
   const checks = [
     ['canonical', `<link rel="canonical" href="https://www.fypromogifts.com${product.detail_url}">`],
-    ['Product schema', /"@type"\s*:\s*"Product"/],
+    ['Quote page schema', /"@type"\s*:\s*"WebPage"/],
     ['Breadcrumb schema', /"@type"\s*:\s*"BreadcrumbList"/],
     ['visible FAQ', 'class="product-faq"'],
     ['protected inquiry form', '/api/inquiry'],

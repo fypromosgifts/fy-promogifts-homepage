@@ -29,11 +29,11 @@ const list = (items) => items.map((item) => `<li>${esc(item)}</li>`).join('');
 const whatsappText = (product) => encodeURIComponent(`Hello, I would like a project quote for ${product.product_id} - ${product.title_en}. Please advise options, MOQ, branding, lead time and shipping.`);
 
 function header() {
-  return `<header class="site-header"><div class="header-inner"><a class="brand" href="/catalog/" aria-label="FY PromoGifts catalog home"><span class="brand-logo"><span class="brand-fy">FY</span><span class="brand-promogifts">PromoGifts</span></span></a><nav class="catalog-nav" aria-label="Main navigation"><a href="/catalog/">Shop All</a><a href="/catalog/gift-sets/">Gift Sets</a><a href="/#customization">Customization</a><a href="/#projects">Projects</a><a href="/#contact">Contact</a></nav><div class="header-actions"><a class="pill-button primary" href="/#contact">Start a Project</a></div></div></header>`;
+  return `<header class="site-header"><div class="header-inner"><a class="brand" href="/catalog/" aria-label="FY PromoGifts catalog home"><span class="brand-logo"><span class="brand-fy">FY</span><span class="brand-promogifts">PromoGifts</span></span></a><nav class="catalog-nav" aria-label="Main navigation"><a href="/catalog/">Shop All</a><a href="/catalog/gift-sets/">Gift Sets</a><a href="/blog/custom-logo-decoration-methods-for-promotional-products/">Customization</a><a href="/catalog/gift-sets/#real-samples">Samples</a><a href="/#contact">Contact</a></nav><div class="header-actions"><a class="pill-button primary" href="/#contact">Start a Project</a></div></div></header>`;
 }
 
 function footer() {
-  return `<footer class="site-footer"><p>FY PromoGifts · Custom promotional gifts and branded gift kits · <a href="mailto:info@fypromogifts.com">info@fypromogifts.com</a> · <a href="https://wa.me/8615869117529">WhatsApp +86 158 6911 7529</a></p></footer>`;
+  return `<footer class="site-footer"><p>FY PromoGifts · Custom promotional gifts and branded gift kits · <!--email_off--><a href="mailto:info@fypromogifts.com">info@fypromogifts.com</a><!--/email_off--> · <a href="https://wa.me/8615869117529">WhatsApp +86 158 6911 7529</a></p></footer>`;
 }
 
 function productCard(product) {
@@ -63,7 +63,7 @@ const categoryHtml = `<!doctype html>
 <body data-page-type="category" data-category-slug="gift-sets" data-category-name="Gift Sets" data-products-url="/catalog/data/products.json?v=${assetVersion}" data-categories-url="/catalog/data/categories.json?v=${assetVersion}" data-use-cases-url="/catalog/data/use-cases.json?v=${assetVersion}">${header()}
 <main><section class="catalog-hero"><div><p class="eyebrow">Custom Gift Sets</p><h1>Build a gift set people will actually use</h1><p>Start with a verified configuration, then align the contents, logo treatment, packaging, quantity and delivery plan to your campaign. Selected featured mug sets start from 40 sets; the confirmed MOQ is shown on each product page and varies by configuration and logo method.</p><div class="hero-actions"><a class="pill-button primary" href="/#contact">Discuss Your Project</a><a class="pill-button secondary" href="https://wa.me/8615869117529">Ask on WhatsApp</a></div></div></section>
 <section class="catalog-shell" aria-labelledby="productsHeading"><div class="catalog-heading"><div><p class="eyebrow">Source-verified collection</p><h2 id="productsHeading">Gift set options</h2></div><p id="catalogSummary">${giftSetProducts.length} configurable products</p></div><div id="filterBar" class="filter-bar" aria-label="Product filters"></div><p id="resultCount" class="result-count">Showing ${giftSetProducts.length} products</p><div id="productGrid" class="product-grid">${giftSetProducts.map(productCard).join('')}</div><div id="emptyState" class="empty-state" hidden>No products match these filters.</div></section></main>
-<button id="inquiryBagButton" class="inquiry-bag-button" type="button" aria-controls="inquiryDrawer">Inquiry List <span id="inquiryCount">0</span></button><div id="drawerOverlay" class="drawer-overlay" hidden></div><aside id="inquiryDrawer" class="inquiry-drawer" aria-label="Inquiry list" aria-hidden="true"><button id="closeDrawer" class="drawer-close" type="button" aria-label="Close inquiry list">×</button><h2>Your inquiry list</h2><p id="inquiryEmpty">Add products to prepare a quote request.</p><div id="inquiryItems"></div><div class="drawer-actions"><a id="whatsappLink" class="pill-button primary" href="https://wa.me/8615869117529">Send on WhatsApp</a><a id="emailLink" class="pill-button secondary" href="mailto:info@fypromogifts.com">Send by Email</a><button id="clearInquiry" class="text-button" type="button">Clear list</button></div></aside>
+<button id="inquiryBagButton" class="inquiry-bag-button" type="button" aria-controls="inquiryDrawer">Inquiry List <span id="inquiryCount">0</span></button><div id="drawerOverlay" class="drawer-overlay" hidden></div><aside id="inquiryDrawer" class="inquiry-drawer" aria-label="Inquiry list" aria-hidden="true"><button id="closeDrawer" class="drawer-close" type="button" aria-label="Close inquiry list">×</button><h2>Your inquiry list</h2><p id="inquiryEmpty">Add products to prepare a quote request.</p><div id="inquiryItems"></div><div class="drawer-actions"><a id="whatsappLink" class="pill-button primary" href="https://wa.me/8615869117529">Send on WhatsApp</a><!--email_off--><a id="emailLink" class="pill-button secondary" href="mailto:info@fypromogifts.com">Send by Email</a><!--/email_off--><button id="clearInquiry" class="text-button" type="button">Clear list</button></div></aside>
 ${footer()}<script src="/catalog/assets/catalog.js?v=${assetVersion}" defer></script><script src="/assets/fy-attribution.js?v=20260828" defer></script><script src="/assets/fy-inquiry-guard.js?v=20260930-security" defer></script></body></html>`;
 
 // The gift-set category now contains a curated buyer guide, community answers,
@@ -88,11 +88,11 @@ for (const product of detailProducts) {
   const schema = {
     '@context': 'https://schema.org',
     '@graph': [
-      { '@type': 'Product', '@id': `${url}#product`, name: product.title_en, description: product.short_description, sku: product.product_id, category: categoryLabel, material: product.material, color: product.colors.join(', '), image: images.map(absolute), url, additionalProperty: [
-        { '@type': 'PropertyValue', name: 'Configuration', value: product.size },
-        { '@type': 'PropertyValue', name: 'Customization', value: product.customization.join(', ') },
-        ...(product.moq ? [{ '@type': 'PropertyValue', name: 'Minimum order', value: `${product.moq} ${product.unit || 'sets'}` }] : [])
-      ] },
+      // Custom orders are quoted individually. A Product snippet needs a real offer or review.
+      { '@type': 'WebPage', '@id': `${url}#webpage`, name: product.title_en,
+        description: product.short_description, image: images.map(absolute), url,
+        about: { '@type': 'Thing', name: product.title_en, identifier: product.product_id },
+        keywords: [categoryLabel, product.material].filter(Boolean) },
       { '@type': 'BreadcrumbList', itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'Catalog', item: `${site}/catalog/` },
         { '@type': 'ListItem', position: 2, name: categoryLabel, item: absolute(categoryUrl) },

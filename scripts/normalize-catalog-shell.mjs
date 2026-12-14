@@ -19,8 +19,8 @@ let changed = 0;
 for (const file of await htmlFiles(root)) {
   const before = await readFile(file, 'utf8');
   const after = before
-    .replaceAll('href="/catalog/">Custom Gifts</a>', 'href="/#customization">Customization</a>')
-    .replaceAll('href="/catalog/">Lookbook</a>', 'href="/#projects">Projects</a>')
+    .replaceAll('href="/catalog/">Custom Gifts</a>', 'href="/blog/custom-logo-decoration-methods-for-promotional-products/">Customization</a>')
+    .replaceAll('href="/catalog/">Lookbook</a>', 'href="/catalog/gift-sets/#real-samples">Samples</a>')
     .replaceAll('href="mailto:info@fypromogifts.com">Contact</a>', 'href="/#contact">Contact</a>')
     .replace(/(<link\s+rel="stylesheet"\s+href="[^"]*catalog\.css)(?:\?[^"#]*)?("[^>]*>)/g, `$1?v=${version}$2`)
     .replace(/(<script\s+src="[^"]*catalog\.js)(?:\?[^"#]*)?("[^>]*>)/g, `$1?v=${version}$2`)
