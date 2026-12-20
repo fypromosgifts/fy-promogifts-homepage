@@ -210,6 +210,7 @@
       if (!response.ok || !payload.ok) throw new Error(payload.error || "The inquiry could not be sent.");
       form.reset();
       setStatus(form, "Thanks, your inquiry has been sent. We will reply as soon as possible.", false);
+      form.dispatchEvent(new CustomEvent("fy:inquiry-success", { bubbles: true }));
       if (typeof window.fyTrack === "function") window.fyTrack("form_submit_success", { form_id: form.id || "inquiry" });
     } catch (error) {
       var message = error && error.message ? error.message : "The inquiry could not be sent. Please try again.";

@@ -1,5 +1,6 @@
 (function () {
   var GTM_ID = "GTM-PJBC4T4P";
+  var MU024_PATH = "/catalog/gift-sets/smart-heated-ceramic-mug-gift-set/";
   var KEY = "fy_attribution_v1";
   var TTL = 2 * 60 * 60 * 1000;
   var UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"];
@@ -252,6 +253,13 @@
     var downloadMatch = downloadPath.match(/\.([a-z0-9]{2,8})$/i);
     var isDownload = target.hasAttribute("download") || Boolean(downloadMatch && /^(pdf|doc|docx|xls|xlsx|ppt|pptx|zip)$/i.test(downloadMatch[1]));
 
+    if (target.matches(".hero-poster-link") && downloadPath === MU024_PATH) {
+      window.fyTrackEvent("mu024_hero_click", { product_id: "MU024", destination_url: MU024_PATH });
+    }
+    if (pagePath === MU024_PATH && href.indexOf("https://wa.me/") === 0 && target.closest(".product-detail-actions")) {
+      window.fyTrackEvent("mu024_whatsapp_click", { product_id: "MU024", page_path: pagePath });
+    }
+
     if (isDownload) {
       window.fyTrackEvent("lead_magnet_download", {
         page_path: pagePath,
@@ -477,5 +485,12 @@
   }
   document.addEventListener("click", prepareWhatsAppClick, true);
   document.addEventListener("click", trackClick, true);
+  document.addEventListener("fy:inquiry-success", function (event) {
+    if (location.pathname !== MU024_PATH) return;
+    var product = event.target.elements && event.target.elements.namedItem("product");
+    if (product && /^MU024\b/.test(product.value)) {
+      window.fyTrackEvent("mu024_inquiry_success", { product_id: "MU024", page_path: MU024_PATH });
+    }
+  });
   window.addEventListener("pageshow", init);
 })();
