@@ -1,45 +1,5 @@
 [
   {
-    "product_id": "OT001",
-    "category": "Outdoor & Travel",
-    "category_slug": "outdoor-travel",
-    "title_en": "Custom Foldable Car Trunk Organizer",
-    "short_description": "A fold-flat trunk organizer with divided storage, carry handles and exterior pockets for dealership gifts and fleet welcome kits.",
-    "colors": [
-      "Red and Black (shown)"
-    ],
-    "use_case": [
-      "Client Appreciation Gifts",
-      "Brand Campaign Giveaways",
-      "Travel Programs"
-    ],
-    "suitable_for": [
-      "Dealership Vehicle Handover Gifts",
-      "Fleet Welcome Kits"
-    ],
-    "can_be_paired_with": [
-      "Branded Travel Tumbler"
-    ],
-    "customization": [
-      "Logo Customization"
-    ],
-    "image_main": "/catalog/images/products-optimized/OT001.webp",
-    "image_gallery": [],
-    "tags": [
-      "MOQ 500 pieces"
-    ],
-    "moq": "500",
-    "unit": "pieces",
-    "production_lead_time": "About 15 days",
-    "detail_url": "/catalog/outdoor-travel/custom-foldable-car-trunk-organizer/",
-    "product_contents": [
-      "Foldable car trunk organizer"
-    ],
-    "configuration_note": "Confirm the material, dimensions, decoration method, packing, order schedule and transit when requesting a quote.",
-    "publish_to_catalog": true,
-    "publish_to_seo_page": true
-  },
-  {
     "product_id": "MU024",
     "category": "Gift Sets",
     "category_slug": "gift-sets",
